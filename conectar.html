@@ -41,7 +41,7 @@ $('entrar').addEventListener('click', () => {
     // Conta da própria empresa (ID público). Evita pedir permissão de listar Páginas.
     FB.api('/17841400383913091', { fields: 'username,media.limit(6){media_url,thumbnail_url}' }, ig => {
       if (!ig || ig.error) return dizer('Could not load the account: ' + ((ig && ig.error && ig.error.message) || 'no response'));
-      dizer('');
+      dizer(''); $('posts').textContent = '';
       $('conta').textContent = 'Connected: @' + ig.username;
       for (const m of (ig.media && ig.media.data) || []) {
         const img = document.createElement('img');
