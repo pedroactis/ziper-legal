@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ziper — Connect your account</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.6;color:#1a1a1a;text-align:center}
+  button{font-size:18px;padding:14px 28px;border:0;border-radius:8px;background:#12263A;color:#fff;cursor:pointer}
+  #posts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+  #posts img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+</style>
+</head>
+<body>
+<h1>Ziper</h1>
+<p>Connect your Instagram business account. Ziper reads your posts and comments, replies by Direct and publishes posts that you choose.</p>
+<button id="entrar" disabled>Continue with Facebook</button>
+<p id="status" role="status"></p>
+<h2 id="conta"></h2>
+<div id="posts"></div>
+<p><a href="privacidade.html">Privacy Policy</a> · <a href="exclusao-de-dados.html">Data deletion</a></p>
+
+<script>
+// IDs públicos do app. Nenhum segredo fica nesta página e o acesso não é guardado.
+const APP_ID = '1535717586286839';
+const CONFIG_ID = ''; // configuração de login "token de usuário", a criar no painel
+const $ = id => document.getElementById(id);
+const dizer = t => { $('status').textContent = t; };
+
+window.fbAsyncInit = () => {
+  FB.init({ appId: APP_ID, version: 'v27.0', xfbml: false, cookie: false });
+  if (CONFIG_ID) $('entrar').disabled = false;
+  else dizer('Login is not configured yet.');
+};
+
+$('entrar').addEventListener('click', () => {
+  FB.login(r => {
+    if (!r.authResponse) return dizer('Authorization cancelled.');
+    dizer('Connected. Loading your account...');
+    FB.api('/me/accounts', { fields: 'instagram_business_account{username,media.limit(6){media_url,thumbnail_url}}' }, resp => {
+      const ig = (resp.data || []).map(p => p.instagram_business_account).find(Boolean);
+      if (!ig) return dizer('No Instagram business account was returned.');
+      dizer('');
+      $('conta').textContent = 'Connected: @' + ig.username;
+      for (const m of (ig.media && ig.media.data) || []) {
+        const img = document.createElement('img');
+        img.src = m.thumbnail_url || m.media_url;
+        img.alt = 'Instagram post';
+        $('posts').appendChild(img);
+      }
+    });
+  }, { config_id: CONFIG_ID });
+});
+</script>
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
+</body>
+</html>
