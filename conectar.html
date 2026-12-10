@@ -38,9 +38,9 @@ $('entrar').addEventListener('click', () => {
   FB.login(r => {
     if (!r.authResponse) return dizer('Authorization cancelled.');
     dizer('Connected. Loading your account...');
-    FB.api('/me/accounts', { fields: 'instagram_business_account{username,media.limit(6){media_url,thumbnail_url}}' }, resp => {
-      const ig = (resp.data || []).map(p => p.instagram_business_account).find(Boolean);
-      if (!ig) return dizer('No Instagram business account was returned.');
+    // Conta da própria empresa (ID público). Evita pedir permissão de listar Páginas.
+    FB.api('/17841400383913091', { fields: 'username,media.limit(6){media_url,thumbnail_url}' }, ig => {
+      if (!ig || ig.error) return dizer('Could not load the account: ' + ((ig && ig.error && ig.error.message) || 'no response'));
       dizer('');
       $('conta').textContent = 'Connected: @' + ig.username;
       for (const m of (ig.media && ig.media.data) || []) {
